@@ -60,13 +60,18 @@ The agent **never signs**. It only:
 **Tools** are LangChain `DynamicStructuredTool` instances: named functions with a schema (Zod) and a `func` that runs when the agent calls them. They are created **per chat request** via `createUserWalletTools(userToken)`, so every tool call uses the **current user’s** Circle session. The backend never has the user’s encryption key; it only has the `userToken` stored in the session after login.
 
 
-| Tool name              | Purpose                                                                                                                                                                                                                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check_wallet_balance` | Gets USDC (and other) balances for a wallet. Returns amount and **token ID** (required for transfers).                                                                                                                                                                       |
-| `get_wallet_info`      | Returns wallet address, blockchain, state, etc. Used when the user asks “which wallet” or “my address”.                                                                                                                                                                      |
-| `list_transactions`    | Lists transactions for a wallet (optional filters: type INBOUND/OUTBOUND, state). Enriches with tx hash for explorer links.                                                                                                                                                  |
-| `get_transaction`      | Returns one transaction by ID (state, amount, txHash, explorer link).                                                                                                                                                                                                        |
-| `transfer_tokens`      | **Does not execute a transfer.** Validates balance and parameters, then returns a **pending action** payload (walletId, tokenId, destinationAddress, amount, feeLevel) wrapped in a special marker. The backend parses this and sends it to the frontend as `pendingAction`. |
+| Tool name              | --------------------------- Purpose -------------------------------------|
+| `check_wallet_balance` | Gets USDC (and other) balances for a wallet. Returns amount              |
+|                        | and **token ID** (required for transfers).                               |
+| `get_wallet_info`      | Returns wallet address, blockchain, state, etc. Used when                |
+|                        | the user asks “which wallet” or “my  address”.                           |
+| `list_transactions`    | Lists transactions for a wallet (optional filters: type                  |
+|                        | INBOUND/OUTBOUND, state). Enriches with tx hash for explorer links.      |
+| `get_transaction`      | Returns one transaction by ID (state, amount, txHash, explorer link).    |
+| `transfer_tokens`      | **Does not execute a transfer.** Validates balance and parameters,       |
+|                        | then returns a **pending action** payload (walletId, tokenId,            |
+|                        | destinationAddress, amount, feeLevel) wrapped in a special marker.       |
+|                        | The backend parses this and sends it to the frontend as `pendingAction`. |
 
 
 Important: `transfer_tokens` does **not** call Circle’s transfer API. It only:
