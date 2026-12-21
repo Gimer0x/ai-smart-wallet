@@ -163,9 +163,11 @@ export type PendingAction = {
 
 export const chatApi = {
   sendMessage: async (message: string, walletId?: string): Promise<{ response: string; timestamp?: string; pendingAction?: PendingAction }> => {
+    console.log(`Sending message to API: ${API_BASE_URL}/chat with body: ${JSON.stringify({ message, walletId })}`);
+
     const response = await fetch(`${API_BASE_URL}/chat`, {
       method: 'POST',
-      credentials: 'include',
+      credentials: 'include', // Include cookies for authentication
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message, walletId }),
     });

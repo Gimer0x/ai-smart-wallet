@@ -58,6 +58,7 @@ router.post('/', requireCircleUser, async (req: Request, res: Response) => {
 
     const walletTools = createUserWalletTools(userToken);
     const allTools = [...walletTools];
+    // Call agent with the tools
     const result = await processMessage(message, activeWalletId, allTools);
     console.log('Generated response:', result.response, result.pendingAction ? '(with pending action)' : '');
 

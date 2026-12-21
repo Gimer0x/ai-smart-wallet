@@ -5,12 +5,14 @@ An AI-powered autonomous guardian for a wallet system that uses USDC on ARC Test
 ## Overview
 
 This project combines:
+
 - **Circle User-Controlled Wallets** for user sign-in and wallet operations
 - **Groq AI (Llama 3.3)** for natural language processing
 - **LangChain.js** for AI agent orchestration
 - **React + TypeScript** for the frontend; **Node.js + Express** for the backend
 
 The AI agent can:
+
 - ✅ Check wallet balances and transaction history
 - ✅ Transfer USDC tokens to any address
 - ✅ Answer questions about wallet status and transactions
@@ -27,9 +29,10 @@ The AI agent can:
 ### Installation
 
 1. **Clone the repository:**
+
    ```bash
-   git clone https://github.com/Stephen-Kimoi/wallet-intergrated-ai
-   cd wallet-intergrated-ai
+   git clone https://github.com/Gimer0x/ai-smart-wallet.git
+   cd ai-smart-wallet
    ```
 
 2. **Install dependencies:**
@@ -49,6 +52,7 @@ User wallets are created and controlled by users (Google sign-in + Circle). No E
 3. **Groq:** Set `GROQ_API_KEY` for the AI agent.
 
 Example `backend/.env`:
+
 ```env
 CIRCLE_API_KEY=your_circle_api_key
 GOOGLE_CLIENT_ID=your_google_web_client_id
@@ -59,6 +63,7 @@ SESSION_SECRET=your_session_secret
 ### Step 2: Frontend environment
 
 Copy `frontend/env.example` to `frontend/.env` and set:
+
 ```env
 VITE_GOOGLE_CLIENT_ID=your_google_web_client_id
 VITE_CIRCLE_APP_ID=your_circle_app_id
@@ -68,11 +73,13 @@ VITE_API_BASE_URL=/api
 ### Step 3: Start the application
 
 Run both frontend and backend simultaneously:
+
 ```bash
 npm run dev
 ```
 
 Or run them separately:
+
 ```bash
 # Terminal 1 - Backend
 npm run dev:backend
@@ -82,6 +89,7 @@ npm run dev:frontend
 ```
 
 The application will be available at:
+
 - **Frontend**: http://localhost:3000
 - **Backend API**: http://localhost:3001
 
@@ -149,31 +157,29 @@ The main interface includes a chat where you can interact with your wallet using
 1. **Check Wallet Information:**
    - "Which wallet am I connected to?"
    - "What is my current wallet balance?"
-   
+
    ![question 1](./UI/question-1.png)
 
 2. **View Balance:**
    - "What is my current wallet balance?"
-   
+
    ![question 2](./UI/question-2.png)
 
 3. **Transfer Tokens:**
    - "Send 0.01 USDC to 0x75f100ee75a0e529aacced263de7a8f0e9f9c2a2"
-   
+
    ![question 3](./UI/question-3.png)
 
 4. **View Transactions:**
    - "List for me all transactions"
    - "Show my transaction history"
-   
+
    ![question 6](./UI/question-6.png)
-
-
 
 ## 🏗️ Project Structure
 
 ```
-wallet-intergrated-ai/
+ai-smart-wallet/
 ├── backend/
 │   ├── src/
 │   │   ├── agent/              # AI agent (Groq + LangChain)
@@ -192,6 +198,7 @@ wallet-intergrated-ai/
 ## 🔧 Available Scripts
 
 ### Root Level
+
 - `npm run dev` - Start both frontend and backend
 - `npm run dev:backend` - Start backend only
 - `npm run dev:frontend` - Start frontend only

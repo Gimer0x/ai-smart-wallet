@@ -31,11 +31,11 @@ The call happens in `backend/src/routes/chat.routes.ts`:
 1. `POST /api/chat` receives `{ message, walletId? }`.
 2. Middleware verifies user/session (`requireAuth` then `requireCircleUser`).
 3. Route resolves `activeWalletId`:
-   - Uses `walletId` from request if it belongs to the current user.
-   - Otherwise uses the first wallet from that user.
+  - Uses `walletId` from request if it belongs to the current user.
+  - Otherwise uses the first wallet from that user.
 4. Route creates tools with `createUserWalletTools(userToken)`.
 5. Route calls:
-   - `processMessage(message, activeWalletId, allTools)` from `backend/src/agent/agent.ts`.
+  - `processMessage(message, activeWalletId, allTools)` from `backend/src/agent/agent.ts`.
 
 That is the exact moment `agent.ts` starts running for each chat turn.
 
@@ -130,6 +130,8 @@ sequenceDiagram
   API-->>FE: { success, data: { response, timestamp } }
   FE-->>U: Render assistant message
 ```
+
+
 
 ---
 

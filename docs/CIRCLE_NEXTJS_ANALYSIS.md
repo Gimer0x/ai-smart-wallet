@@ -51,9 +51,9 @@ Be careful not to double-call (e.g. use a ref “initialized after redirect” s
 The `<pre>` block that stringifies `deviceToken`, `deviceEncryptionKey`, `userToken`, `encryptionKey` is useful for debugging but should be removed or gated in production:
 
 ```js
-{process.env.NODE_ENV === 'development' && (
-  <pre>...</pre>
-)}
+{
+  process.env.NODE_ENV === "development" && <pre>...</pre>;
+}
 ```
 
 Or redact:
@@ -100,7 +100,7 @@ export async function POST(request) {
   if (!CIRCLE_API_KEY) {
     return NextResponse.json(
       { error: "CIRCLE_API_KEY is not configured" },
-      { status: 500 }
+      { status: 500 },
     );
   }
   // ... rest
@@ -122,7 +122,7 @@ if (!response.ok) {
       code: errorBody?.code,
       ...errorBody,
     },
-    { status: response.status }
+    { status: response.status },
   );
 }
 ```
@@ -153,18 +153,18 @@ For your current client-only execute flow, leaving it out is fine.
 
 ## Summary table
 
-| Area              | Suggestion                                                |
-|-------------------|-----------------------------------------------------------|
-| performLogin      | Use `"Google"` if `SocialLoginProvider` is undefined     |
-| After redirect    | Optionally auto-call initialize when hash + loginResult   |
-| Debug pre         | Hide or redact in production                              |
-| Cookies           | Add sameSite, secure, maxAge                              |
-| route.js          | Check CIRCLE_API_KEY; consistent error response shape    |
-| 155106            | Keep current handling (load wallets, no challenge)        |
+| Area           | Suggestion                                              |
+| -------------- | ------------------------------------------------------- |
+| performLogin   | Use `"Google"` if `SocialLoginProvider` is undefined    |
+| After redirect | Optionally auto-call initialize when hash + loginResult |
+| Debug pre      | Hide or redact in production                            |
+| Cookies        | Add sameSite, secure, maxAge                            |
+| route.js       | Check CIRCLE_API_KEY; consistent error response shape   |
+| 155106         | Keep current handling (load wallets, no challenge)      |
 
 ---
 
-## Porting to this repo (wallet-intergrated-ai)
+## Porting to this repo (ai-smart-wallet)
 
 From your Next.js flow we can adopt:
 
