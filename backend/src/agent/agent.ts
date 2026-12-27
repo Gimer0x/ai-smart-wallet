@@ -1,35 +1,54 @@
 /**
- * Groq AI Agent Setup
+ * OpenAI Agent Setup
  * 
  * Main agent initialization and configuration
  */
 
-import { ChatGroq } from "@langchain/groq";
+import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage, AIMessage, SystemMessage, ToolMessage } from "@langchain/core/messages";
 import dotenv from "dotenv";
 import { PendingAction, PENDING_ACTION_MARKER } from "./types";
 
 dotenv.config();
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 
-if (!GROQ_API_KEY) {
-  console.warn("⚠️  GROQ_API_KEY not set in .env. Agent will not function properly.");
+if (!OPENAI_API_KEY) {
+  console.warn("⚠️  OPENAI_API_KEY not set in .env. Agent will not function properly.");
 }
 
 /**
- * Initialize Groq Chat Model
+ * Initialize OpenAI Chat Model
+ * GPT-6 Luna needs the Responses API for tool calling.
  */
-export function createGroqModel(temperature: number = 0) {
-  if (!GROQ_API_KEY) {
-    throw new Error("GROQ_API_KEY is required. Please set it in your .env file.");
+export function createOpenAIModel() {
+  if (!OPENAI_API_KEY) {
+    throw new Error("OPENAI_API_KEY is required. Please set it in your .env file.");
   }
 
-  return new ChatGroq({
-    model: "llama-3.3-70b-versatile",
-    temperature,
-    apiKey: GROQ_API_KEY,
+  return new ChatOpenAI({
+    model: "gpt-6-luna",
+    apiKey: OPENAI_API_KEY,
+    useResponsesApi: true,
+    reasoning: { effort: "none" },
   });
+}
+
+function messageContentToString(content: AIMessage["content"]): string {
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    return content
+      .map((part) => {
+        if (typeof part === "string") return part;
+        if (part && typeof part === "object" && "text" in part) {
+          return String((part as { text?: unknown }).text ?? "");
+        }
+        return "";
+      })
+      .join("")
+      .trim();
+  }
+  return "";
 }
 
 /**
@@ -97,14 +116,14 @@ export async function processMessage(
   walletId?: string,
   tools: any[] = []
 ): Promise<ProcessMessageResult> {
-  if (!GROQ_API_KEY) {
+  if (!OPENAI_API_KEY) {
     return {
-      response: "I'm sorry, but the AI agent is not properly configured. Please set GROQ_API_KEY in your .env file.",
+      response: "I'm sorry, but the AI agent is not properly configured. Please set OPENAI_API_KEY in your .env file.",
     };
   }
 
   try {
-    const model = createGroqModel(0);
+    const model = createOpenAIModel();
     const systemPrompt = createSystemPrompt(walletId);
 
     // Bind tools to the model
@@ -211,7 +230,7 @@ export async function processMessage(
 
     // Get final content
     const finalContent = (response as AIMessage).content;
-    let finalContentStr = typeof finalContent === 'string' ? finalContent : JSON.stringify(finalContent);
+    let finalContentStr = messageContentToString(finalContent);
 
     const toolMessages = messages.filter((m: any) => m instanceof ToolMessage);
     const lastToolMessage = toolMessages[toolMessages.length - 1];

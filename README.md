@@ -7,7 +7,7 @@ An AI-powered autonomous guardian for a wallet system that uses USDC on ARC Test
 This project combines:
 
 - **Circle User-Controlled Wallets** for user sign-in and wallet operations
-- **Groq AI (Llama 3.3)** for natural language processing
+- **OpenAI (GPT-6 Luna)** for natural language processing
 - **LangChain.js** for AI agent orchestration
 - **React + TypeScript** for the frontend; **Node.js + Express** for the backend
 
@@ -24,7 +24,7 @@ The AI agent can:
 
 - Node.js 18+ and npm
 - Circle Developer Account ([Sign up here](https://console.circle.com/))
-- Groq API Key ([Get one here](https://console.groq.com/))
+- OpenAI API Key ([Get one here](https://platform.openai.com/api-keys))
 
 ### Installation
 
@@ -49,14 +49,14 @@ User wallets are created and controlled by users (Google sign-in + Circle). No E
 
 1. **Circle API Key:** Get `CIRCLE_API_KEY` from [Circle Console](https://console.circle.com/).
 2. **Google OAuth:** Configure `GOOGLE_CLIENT_ID` (or `GOOGLE_WEB_CLIENT_ID`) for session auth.
-3. **Groq:** Set `GROQ_API_KEY` for the AI agent.
+3. **OpenAI:** Set `OPENAI_API_KEY` for the AI agent.
 
 Example `backend/.env`:
 
 ```env
 CIRCLE_API_KEY=your_circle_api_key
 GOOGLE_CLIENT_ID=your_google_web_client_id
-GROQ_API_KEY=your_groq_api_key
+OPENAI_API_KEY=your_openai_api_key
 SESSION_SECRET=your_session_secret
 ```
 
@@ -182,7 +182,7 @@ The main interface includes a chat where you can interact with your wallet using
 ai-smart-wallet/
 ├── backend/
 │   ├── src/
-│   │   ├── agent/              # AI agent (Groq + LangChain)
+│   │   ├── agent/              # AI agent (OpenAI + LangChain)
 │   │   ├── routes/             # API routes
 │   │   └── ...
 │   └── .env.example
@@ -216,7 +216,7 @@ ai-smart-wallet/
 
 - [Circle Developer Documentation](https://developers.circle.com/)
 - [Circle Console](https://console.circle.com/)
-- [Groq Documentation](https://console.groq.com/docs)
+- [OpenAI API Documentation](https://platform.openai.com/docs)
 - [LangChain.js Documentation](https://docs.langchain.com/oss/javascript/langchain/overview)
 
 ## 🤝 Contributing

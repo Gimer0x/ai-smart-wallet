@@ -26,7 +26,7 @@ This document explains how the AI agent works, what tools are, and the full flow
 
 - **Frontend**: Chat UI sends user message to backend; displays agent reply and, when applicable, a "Sign & send" button.
 - **Backend**: Chat route resolves the user’s wallet, builds **tools** with the session’s Circle `userToken`, and runs the **agent** with those tools.
-- **Agent**: LLM (Groq) with a system prompt and **tools**. It decides which tools to call and with what arguments. It never sees or stores keys.
+- **Agent**: LLM (OpenAI) with a system prompt and **tools**. It decides which tools to call and with what arguments. It never sees or stores keys.
 - **Tools**: Functions that call Circle’s API (balance, transactions, transfer challenge). They are the only place that talks to Circle; they are created per request and bound to the current user’s `userToken`.
 
 ---
@@ -35,7 +35,7 @@ This document explains how the AI agent works, what tools are, and the full flow
 
 **Location**: `backend/src/agent/agent.ts`
 
-- **Model**: Groq `llama-3.3-70b-versatile` (temperature 0 for consistency).
+- **Model**: OpenAI `gpt-6-luna` via the Responses API (reasoning effort `none` for fast tool calling).
 - **System prompt**: Instructs the agent to:
   - Use tools for any wallet operation (never guess balances, addresses, or tx details).
   - Prefer the **primary wallet ID** (passed in when the user has a selected wallet) for “my wallet” or “current wallet”.
@@ -59,20 +59,18 @@ The agent **never signs**. It only:
 
 **Tools** are LangChain `DynamicStructuredTool` instances: named functions with a schema (Zod) and a `func` that runs when the agent calls them. They are created **per chat request** via `createUserWalletTools(userToken)`, so every tool call uses the **current user’s** Circle session. The backend never has the user’s encryption key; it only has the `userToken` stored in the session after login.
 
-
-| Tool name              | --------------------------- Purpose -------------------------------------|
-| `check_wallet_balance` | Gets USDC (and other) balances for a wallet. Returns amount              |
-|                        | and **token ID** (required for transfers).                               |
-| `get_wallet_info`      | Returns wallet address, blockchain, state, etc. Used when                |
-|                        | the user asks “which wallet” or “my  address”.                           |
-| `list_transactions`    | Lists transactions for a wallet (optional filters: type                  |
-|                        | INBOUND/OUTBOUND, state). Enriches with tx hash for explorer links.      |
-| `get_transaction`      | Returns one transaction by ID (state, amount, txHash, explorer link).    |
-| `transfer_tokens`      | **Does not execute a transfer.** Validates balance and parameters,       |
-|                        | then returns a **pending action** payload (walletId, tokenId,            |
-|                        | destinationAddress, amount, feeLevel) wrapped in a special marker.       |
-|                        | The backend parses this and sends it to the frontend as `pendingAction`. |
-
+| Tool name | --------------------------- Purpose -------------------------------------|
+| `check_wallet_balance` | Gets USDC (and other) balances for a wallet. Returns amount |
+| | and **token ID** (required for transfers). |
+| `get_wallet_info` | Returns wallet address, blockchain, state, etc. Used when |
+| | the user asks “which wallet” or “my address”. |
+| `list_transactions` | Lists transactions for a wallet (optional filters: type |
+| | INBOUND/OUTBOUND, state). Enriches with tx hash for explorer links. |
+| `get_transaction` | Returns one transaction by ID (state, amount, txHash, explorer link). |
+| `transfer_tokens` | **Does not execute a transfer.** Validates balance and parameters, |
+| | then returns a **pending action** payload (walletId, tokenId, |
+| | destinationAddress, amount, feeLevel) wrapped in a special marker. |
+| | The backend parses this and sends it to the frontend as `pendingAction`. |
 
 Important: `transfer_tokens` does **not** call Circle’s transfer API. It only:
 
@@ -87,7 +85,7 @@ The **actual** transfer is created only when the user clicks **"Sign & send"** i
 
 ### Step 1: User sends a message
 
-Example: *"Send 2 USDC to 0x0d2Dc4E9ebc1465E86Fdf6ab18377CB82eCf7548"*
+Example: _"Send 2 USDC to 0x0d2Dc4E9ebc1465E86Fdf6ab18377CB82eCf7548"_
 
 - Frontend: `ChatInterface` calls `chatApi.sendMessage(message, walletId)`.
 - Backend: `POST /api/chat` (e.g. `chat.routes.ts`). Session must have a Circle user (`requireCircleUser`). Backend resolves `activeWalletId` (from body or first wallet), then `createUserWalletTools(userToken)` and `processMessage(message, activeWalletId, tools)`.
@@ -123,7 +121,7 @@ Example: *"Send 2 USDC to 0x0d2Dc4E9ebc1465E86Fdf6ab18377CB82eCf7548"*
 
 - `POST /api/wallets/:walletId/transfer` (e.g. `wallet.routes.ts`).
 - Backend checks the wallet belongs to the session user, then calls Circle: **`createTransferChallenge(userToken, { walletId, tokenId, destinationAddress, amount, feeLevel })`**.
-- Circle returns a **`challengeId**` (a one-time signing challenge). Backend responds with `{ challengeId, message }`. The transfer is still **not** executed; it is only prepared.
+- Circle returns a **`challengeId**`(a one-time signing challenge). Backend responds with`{ challengeId, message }`. The transfer is still **not** executed; it is only prepared.
 
 ### Step 7: User signs in the browser
 
@@ -140,7 +138,6 @@ Example: *"Send 2 USDC to 0x0d2Dc4E9ebc1465E86Fdf6ab18377CB82eCf7548"*
 
 ## 5. Summary Table
 
-
 | Step | Who      | What                                                                       |
 | ---- | -------- | -------------------------------------------------------------------------- |
 | 1    | User     | Types “Send 2 USDC to 0x…”                                                 |
@@ -155,6 +152,5 @@ Example: *"Send 2 USDC to 0x0d2Dc4E9ebc1465E86Fdf6ab18377CB82eCf7548"*
 | 10   | Frontend | Circle SDK execute(challengeId) → user signs in browser                    |
 | 11   | Circle   | Executes transfer onchain                                                  |
 | 12   | Frontend | Polls for tx hash, shows “Completed” + explorer link                       |
-
 
 The **agent** only prepares and validates; the **user** always signs. The **tools** are the only backend code that talks to Circle, and they are scoped to the current user via `userToken`.
